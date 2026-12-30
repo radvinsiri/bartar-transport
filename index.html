@@ -3,10 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#991b1b">
     <title>حمل و نقل برتر | سامانه مدیریت بارنامه</title>
-    <link rel="stylesheet" href="style.css">
+
     <link rel="manifest" href="./manifest.json">
-<link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="icon" type="image/png" href="./icon-192.png">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -91,6 +94,12 @@
             <button class="primary-btn wide" onclick="manageDirectory('employees')">مدیریت کارمندان</button>
         </div>
         <div class="card">
+            <span>📦</span>
+            <h3>مدیریت دسته‌بندی بار</h3>
+            <p>ثبت و مدیریت انواع بار و دسته‌بندی‌های کالا.</p>
+            <button class="primary-btn wide" onclick="manageDirectory('cargoCategories')">مدیریت دسته‌بندی بار</button>
+        </div>
+        <div class="card">
             <span>🖼️</span>
             <h3>تصاویر بارنامه‌ها</h3>
             <p>مشاهده تصاویر ذخیره‌شده بارنامه‌ها.</p>
@@ -111,7 +120,6 @@
 
     <form id="waybill-form" class="bill-sheet">
 
-        <!-- سربرگ دقیقاً مثل عکس دوم -->
         <div class="print-header">
             <div class="print-logo">
                 <img src="1000017706.jpg" alt="لوگوی حمل و نقل برتر">
@@ -127,7 +135,6 @@
             </div>
         </div>
 
-        <!-- ردیف شماره/تاریخ/ساعت -->
         <table class="print-table meta-table">
             <tr>
                 <td><strong>شماره بارنامه:</strong><br><input type="text" id="billNumber" readonly></td>
@@ -136,7 +143,6 @@
             </tr>
         </table>
 
-        <!-- اطلاعات شرکت -->
         <div class="print-section-title">اطلاعات شرکت فرستنده</div>
         <datalist id="saved-companies"></datalist>
         <table class="print-table">
@@ -149,7 +155,6 @@
             </tr>
         </table>
 
-        <!-- اطلاعات گیرنده -->
         <div class="print-section-title">اطلاعات گیرنده کالا</div>
         <table class="print-table">
             <tr>
@@ -161,7 +166,6 @@
             </tr>
         </table>
 
-        <!-- اطلاعات راننده -->
         <div class="print-section-title">اطلاعات راننده و وسیله نقلیه</div>
         <datalist id="saved-drivers"></datalist>
         <table class="print-table">
@@ -193,49 +197,47 @@
             </tr>
         </table>
 
-        <!-- اطلاعات محموله -->
+        <!-- اطلاعات محموله: مبدأ و مقصد حذف شد، شرح کالا به دسته‌بندی تبدیل شد -->
         <div class="print-section-title">اطلاعات محموله و مسیر حمل</div>
+        <datalist id="saved-cargo-categories"></datalist>
         <table class="print-table">
             <tr>
-                <td><label>مبدأ بارگیری</label><input type="text" id="origin"></td>
-                <td><label>مقصد تخلیه</label><input type="text" id="destination"></td>
+                <td colspan="2"><label>دسته‌بندی بار (شرح کالا)</label><input type="text" id="cargoDescription" list="saved-cargo-categories" required></td>
                 <td><label>تعداد کالا</label><input type="number" id="cargoQuantity"></td>
                 <td><label>وزن کالا (کیلوگرم)</label><input type="number" id="cargoWeight"></td>
-                <td><label>ارزش محموله (تومان)</label><input type="number" id="cargoValue"></td>
+                <td><label>ارزش محموله (ریال)</label><input type="number" id="cargoValue"></td>
             </tr>
             <tr>
-                <td colspan="3"><label>شرح کالا</label><input type="text" id="cargoDescription" required></td>
-                <td colspan="2"><label>توضیحات</label><input type="text" id="notes"></td>
+                <td colspan="5"><label>توضیحات</label><input type="text" id="notes"></td>
             </tr>
         </table>
 
-        <!-- هزینه‌ها -->
-        <div class="print-section-title">هزینه‌های حمل و نقل</div>
+        <!-- هزینه‌ها به ریال -->
+        <div class="print-section-title">هزینه‌های حمل و نقل (ریال)</div>
         <table class="print-table charges-table">
             <tr>
-                <td><label>کرایه حمل</label><input type="number" id="freightCost" min="0" value="0"></td>
-                <td><label>بیمه (غیرفعال)</label><input type="number" id="insuranceCost" min="0" value="0" disabled></td>
-                <td><label>انبارداری</label><input type="number" id="storageCost" min="0" value="0"></td>
-                <td><label>ترافیک</label><input type="number" id="trafficCost" min="0" value="0"></td>
-                <td><label>توقف</label><input type="number" id="waitingCost" min="0" value="0"></td>
-                <td><label>سایر</label><input type="number" id="otherCost" min="0" value="0"></td>
+                <td><label>کرایه حمل (ریال)</label><input type="number" id="freightCost" min="0" value="0"></td>
+                <td><label>بیمه</label><input type="number" id="insuranceCost" min="0" value="0" disabled></td>
+                <td><label>انبارداری (ریال)</label><input type="number" id="storageCost" min="0" value="0"></td>
+                <td><label>ترافیک (ریال)</label><input type="number" id="trafficCost" min="0" value="0"></td>
+                <td><label>توقف (ریال)</label><input type="number" id="waitingCost" min="0" value="0"></td>
+                <td><label>سایر (ریال)</label><input type="number" id="otherCost" min="0" value="0"></td>
             </tr>
         </table>
 
-        <!-- ردیف مبلغ نهایی -->
         <div class="print-total-row">
             <div class="print-total-box">
-                <span>مبلغ نهایی قابل پرداخت:</span>
-                <strong id="totalAmount">۰ تومان</strong>
+                <span>مبلغ نهایی قابل پرداخت (ریال):</span>
+                <strong id="totalAmount">۰ ریال</strong>
             </div>
             <div class="print-words-box">
                 <span>به حروف:</span>
-                <small id="totalWords">صفر تومان</small>
+                <small id="totalWords">صفر ریال</small>
             </div>
         </div>
 
-        <!-- مهر و امضا -->
-        <div class="print-footer">
+        <!-- مهر و امضا فقط برای چاپ -->
+        <div class="print-footer print-only">
             <div class="print-notes">
                 <strong>توضیحات و شرایط</strong>
                 <p>مسئولیت صحت اطلاعات ثبت‌شده بر عهده ثبت‌کننده بارنامه است. حفظ سلامت محموله و هماهنگی در حمل کالا مورد توجه قرار می‌گیرد.</p>
@@ -249,14 +251,12 @@
             </div>
         </div>
 
-        <!-- فیلد مخفی برای سازگاری با script -->
         <input type="hidden" id="insuranceEnabled" value="false">
         <input type="hidden" id="returnCost" value="0">
 
-        <!-- دکمه‌ها -->
         <div class="form-actions no-print">
             <button type="submit" class="primary-btn">ثبت و ذخیره بارنامه</button>
-            <button type="button" class="soft-btn" onclick="printCurrentBill()">چاپ بارنامه</button>
+            <button type="button" id="print-btn" class="soft-btn" onclick="printCurrentBill()" disabled>چاپ بارنامه</button>
             <button type="button" class="soft-btn" onclick="makeBillImage()">ساخت تصویر بارنامه</button>
             <button type="button" class="outline-dark-btn" onclick="resetWaybillForm()">پاک کردن فرم</button>
         </div>
@@ -264,7 +264,7 @@
         <p id="waybill-message" class="message no-print"></p>
     </form>
 
-    <section id="bill-image-section" class="bill-image-section hidden">
+    <section id="bill-image-section" class="bill-image-section hidden no-print">
         <div class="records-head">
             <div>
                 <h2>تصویر بارنامه</h2>
@@ -290,7 +290,7 @@
                 <thead>
                     <tr>
                         <th>شماره</th><th>شرکت</th><th>گیرنده</th>
-                        <th>مبدأ</th><th>مقصد</th><th>مبلغ</th><th>عملیات</th>
+                        <th>دسته بار</th><th>مبلغ (ریال)</th><th>عملیات</th>
                     </tr>
                 </thead>
                 <tbody id="waybill-table-body"></tbody>
@@ -330,7 +330,9 @@
 <script src="script.js"></script>
 <script>
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(console.error);
+    });
 }
 </script>
 </body>

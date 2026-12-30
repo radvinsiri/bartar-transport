@@ -15,6 +15,7 @@ function dataKey(type) { return `transport_${type}_${activeUserId}`; }
 function companies() { return readArray(dataKey("companies")); }
 function drivers() { return readArray(dataKey("drivers")); }
 function employees() { return readArray(dataKey("employees")); }
+function cargoCategories() { return readArray(dataKey("cargoCategories")); }
 function bills() { return readArray(dataKey("waybills")); }
 
 function message(id, text, kind = "error") {
@@ -100,10 +101,19 @@ function openWaybills() {
     if (!currentUser()) return showAuth();
     hideViews(); $("waybill-section").classList.remove("hidden");
     if (!$("billNumber").value) $("billNumber").value = makeBillNumber();
-    setIssueDateTime(); refreshCompanyOptions(); refreshDriverOptions(); renderBills();
+    setIssueDateTime();
+    refreshCompanyOptions();
+    refreshDriverOptions();
+    refreshCargoCategories();
+    renderBills();
+    setPrintEnabled(false);
     window.scrollTo(0, 0);
 }
 function backToDashboard() { showDashboard(); }
+
+/* =========================
+   مدیریت دایرکتوری‌ها (شرکت، راننده، کارمند، دسته بار)
+========================= */
 
 let directoryType = "";
 function manageDirectory(type) {
@@ -111,7 +121,8 @@ function manageDirectory(type) {
     const cfg = {
         drivers: { title: "مدیریت رانندگان" },
         companies: { title: "مدیریت شرکت‌ها" },
-        employees: { title: "مدیریت کارمندان" }
+        employees: { title: "مدیریت کارمندان" },
+        cargoCategories: { title: "مدیریت دسته‌بندی بار" }
     }[type];
     if (!cfg) return;
     $("directory-title").textContent = cfg.title;
@@ -137,7 +148,9 @@ function renderDirectoryList() {
             ? [item.phone, item.vehicle, item.plate].filter(Boolean).join(" · ")
             : directoryType === "companies"
                 ? [item.phone, item.address].filter(Boolean).join(" · ")
-                : item.role || item.phone || "";
+                : directoryType === "cargoCategories"
+                    ? (item.description || "")
+                    : item.role || item.phone || "";
         info.append(title, detail);
         const edit = document.createElement("button");
         edit.type = "button"; edit.className = "soft-btn"; edit.textContent = "ویرایش";
@@ -150,7 +163,8 @@ function editDirectoryItem(id) {
     const cfg = {
         drivers: { fields: [["name","نام راننده"],["nationalId","کد ملی"],["phone","تلفن همراه"],["account","شماره حساب / شبا"],["vehicle","نوع خودرو"],["plate","شماره پلاک"]] },
         companies: { fields: [["name","نام شرکت"],["address","نشانی"],["phone","تلفن"],["nationalId","شناسه ملی / کد اقتصادی"],["postalCode","کد پستی"]] },
-        employees: { fields: [["name","نام و نام خانوادگی"],["email","ایمیل"],["phone","تلفن"],["role","سمت / نقش"],["password","رمز عبور کارمند"]] }
+        employees: { fields: [["name","نام و نام خانوادگی"],["email","ایمیل"],["phone","تلفن"],["role","سمت / نقش"],["password","رمز عبور کارمند"]] },
+        cargoCategories: { fields: [["name","نام دسته‌بندی بار"],["description","توضیحات"]] }
     }[directoryType];
     if (!cfg) return;
     const list = readArray(dataKey(directoryType));
@@ -191,6 +205,7 @@ function editDirectoryItem(id) {
         writeArray(dataKey(directoryType), list);
         if (directoryType === "companies") refreshCompanyOptions();
         if (directoryType === "drivers") refreshDriverOptions();
+        if (directoryType === "cargoCategories") refreshCargoCategories();
         renderDirectoryList(); form.classList.add("hidden");
     };
 }
@@ -232,6 +247,10 @@ function refreshDriverOptions() {
     const dl = $("saved-drivers"); if (!dl) return;
     dl.replaceChildren(); drivers().forEach(d => { const op = document.createElement("option"); op.value = d.name; dl.appendChild(op); });
 }
+function refreshCargoCategories() {
+    const dl = $("saved-cargo-categories"); if (!dl) return;
+    dl.replaceChildren(); cargoCategories().forEach(c => { const op = document.createElement("option"); op.value = c.name; dl.appendChild(op); });
+}
 function findCompany(name) {
     return companies().find(c => (c.name || "").trim().toLocaleLowerCase("fa") === name.trim().toLocaleLowerCase("fa"));
 }
@@ -264,15 +283,20 @@ $("companyName").addEventListener("blur", fillCompany);
 $("driverName").addEventListener("change", fillDriver);
 $("driverName").addEventListener("blur", fillDriver);
 
+/* =========================
+   هزینه‌ها به ریال
+========================= */
+
 const moneyIds = ["freightCost","insuranceCost","storageCost","trafficCost","waitingCost","otherCost"];
 const digitMap = {"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9","٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
 function digitsToLatin(v) { return String(v).replace(/[۰-۹٠-٩]/g, d => digitMap[d]); }
 function numeric(id) { const n = Number(digitsToLatin($(id).value)); return Number.isFinite(n) && n > 0 ? n : 0; }
-function totalCost() { return moneyIds.reduce((sum, id) => id === "insuranceCost" && !$("insuranceEnabled")?.checked ? sum : sum + numeric(id), 0); }
+function totalCost() { return moneyIds.reduce((sum, id) => sum + numeric(id), 0); }
 function faNumber(n) { return Math.round(n).toLocaleString("fa-IR"); }
+
 function totalInWords(n) {
-    if (!n) return "صفر تومان";
-    if (n > 999999999999) return faNumber(n) + " تومان";
+    if (!n) return "صفر ریال";
+    if (n > 999999999999) return faNumber(n) + " ریال";
     const ones = ["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه"];
     const teens = ["ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"];
     const tens = ["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"];
@@ -288,16 +312,22 @@ function totalInWords(n) {
     let parts = [];
     const scales = [["میلیارد",1e9],["میلیون",1e6],["هزار",1e3],["",1]];
     for (const [label,val] of scales) { const chunk = Math.floor(n/val); if (chunk) { parts.push(under1000(chunk) + (label ? " "+label : "")); n %= val; } }
-    return parts.join(" و ") + " تومان";
+    return parts.join(" و ") + " ریال";
 }
+
 function updateTotal() {
     const sum = totalCost();
-    $("totalAmount").textContent = faNumber(sum) + " تومان";
+    $("totalAmount").textContent = faNumber(sum) + " ریال";
     $("totalWords").textContent = totalInWords(sum);
 }
 moneyIds.forEach(id => $(id)?.addEventListener("input", updateTotal));
 
+/* =========================
+   ذخیره شرکت/راننده/دسته‌بار
+========================= */
+
 const companyFields = { companyName:"name", companyAddress:"address", companyPhone:"phone", companyNationalId:"nationalId", companyPostalCode:"postalCode" };
+
 function saveDriver() {
     const name = $("driverName").value.trim(); if (!name) return;
     const nationalId = digitsToLatin($("driverNationalId").value.trim());
@@ -309,6 +339,7 @@ function saveDriver() {
     if (!list.some(x => x.id === d.id)) list.push(d);
     writeArray(dataKey("drivers"), list);
 }
+
 function saveCompany() {
     const name = $("companyName").value.trim(); if (!name) return;
     const list = companies(); const old = findCompany(name);
@@ -319,19 +350,42 @@ function saveCompany() {
     writeArray(dataKey("companies"), list); refreshCompanyOptions();
 }
 
+function saveCargoCategory() {
+    const name = $("cargoDescription").value.trim(); if (!name) return;
+    const list = cargoCategories();
+    if (list.some(c => (c.name || "").trim().toLocaleLowerCase("fa") === name.toLocaleLowerCase("fa"))) return;
+    list.push({ id: crypto.randomUUID(), name, description: "" });
+    writeArray(dataKey("cargoCategories"), list);
+    refreshCargoCategories();
+}
+
+/* =========================
+   ثبت بارنامه
+========================= */
+
 const fieldIds = [
-    "billNumber","issueDate","issueTime","companyName","companyAddress","companyPhone","companyNationalId","companyPostalCode",
+    "billNumber","issueDate","issueTime",
+    "companyName","companyAddress","companyPhone","companyNationalId","companyPostalCode",
     "receiverName","receiverAddress","receiverPhone","receiverNationalId","receiverPostalCode",
     "driverName","driverNationalId","driverPhone","driverAccount","vehicleType","plateNumber",
-    "cargoDescription","cargoQuantity","cargoWeight","cargoValue","notes", ...moneyIds
+    "cargoDescription","cargoQuantity","cargoWeight","cargoValue","notes",
+    ...moneyIds
 ];
+
 function collectBill() {
     const d = {};
     fieldIds.forEach(id => { d[id] = $(id)?.value?.trim?.() || ""; });
-    d.origin = $("origin")?.value.trim() || "";
-    d.destination = $("destination")?.value.trim() || "";
-    d.totalAmount = totalCost(); d.createdAt = new Date().toISOString();
+    d.totalAmount = totalCost();
+    d.createdAt = new Date().toISOString();
     return d;
+}
+
+/* فعال/غیرفعال کردن دکمه چاپ */
+function setPrintEnabled(enabled) {
+    const btn = $("print-btn");
+    if (!btn) return;
+    btn.disabled = !enabled;
+    btn.title = enabled ? "چاپ بارنامه" : "برای چاپ، ابتدا بارنامه را ذخیره کنید";
 }
 
 $("waybill-form").addEventListener("submit", e => {
@@ -343,13 +397,14 @@ $("waybill-form").addEventListener("submit", e => {
         const nationalId = digitsToLatin($("driverNationalId").value.trim());
         if (!/^\d{10}$/.test(nationalId)) { $("driverNationalId").focus(); throw new Error("کد ملی راننده باید دقیقاً ۱۰ رقم باشد."); }
         const b = collectBill();
-        saveCompany(); saveDriver();
+        saveCompany(); saveDriver(); saveCargoCategory();
         const list = bills(); if (!b.billNumber) b.billNumber = makeBillNumber();
         list.unshift({ id: crypto.randomUUID(), ...b });
         writeArray(dataKey("waybills"), list);
-        message("waybill-message", "بارنامه با موفقیت ذخیره شد.", "success");
+        message("waybill-message", "بارنامه با موفقیت ذخیره شد. حالا می‌توانید چاپ بگیرید.", "success");
         renderBills(); updateCounts();
-        $("waybill-form").reset(); $("billNumber").value = makeBillNumber();
+        setPrintEnabled(true);
+        $("billNumber").value = makeBillNumber();
         setIssueDateTime(); updateTotal();
     } catch (err) { message("waybill-message", err.message || "ذخیره انجام نشد؛ فضای مرورگر را بررسی کنید."); }
 });
@@ -358,6 +413,7 @@ function resetWaybillForm() {
     if (!confirm("محتوای فرم پاک شود؟")) return;
     $("waybill-form").reset(); $("billNumber").value = makeBillNumber();
     setIssueDateTime(); updateTotal(); clearMessage("waybill-message");
+    setPrintEnabled(false);
 }
 
 function safeText(v) {
@@ -367,14 +423,14 @@ function safeText(v) {
 function renderBills() {
     const body = $("waybill-table-body"); body.replaceChildren();
     const q = $("waybill-search").value.trim().toLocaleLowerCase("fa");
-    const list = bills().filter(b => [b.billNumber,b.companyName,b.receiverName,b.origin,b.destination].some(v => (v || "").toLocaleLowerCase("fa").includes(q)));
+    const list = bills().filter(b => [b.billNumber,b.companyName,b.receiverName,b.cargoDescription].some(v => (v || "").toLocaleLowerCase("fa").includes(q)));
     if (!list.length) {
         const tr = document.createElement("tr"); const td = document.createElement("td");
-        td.colSpan = 7; td.textContent = "بارنامه‌ای پیدا نشد."; tr.appendChild(td); body.appendChild(tr); return;
+        td.colSpan = 6; td.textContent = "بارنامه‌ای پیدا نشد."; tr.appendChild(td); body.appendChild(tr); return;
     }
     list.forEach(b => {
         const tr = document.createElement("tr");
-        [b.billNumber,b.companyName,b.receiverName,b.origin,b.destination,faNumber(Number(b.totalAmount) || 0) + " تومان"].forEach(v => {
+        [b.billNumber,b.companyName,b.receiverName,b.cargoDescription,faNumber(Number(b.totalAmount) || 0) + " ریال"].forEach(v => {
             const td = document.createElement("td"); td.textContent = v || "—"; tr.appendChild(td);
         });
         const td = document.createElement("td");
@@ -393,9 +449,14 @@ function deleteBill(id) {
 }
 
 /* =========================
-   چاپ بارنامه A5 Landscape
+   چاپ: فقط بعد از ذخیره
 ========================= */
 function printCurrentBill() {
+    const btn = $("print-btn");
+    if (btn && btn.disabled) {
+        message("waybill-message", "ابتدا بارنامه را ذخیره کنید، سپس چاپ بگیرید.", "error");
+        return;
+    }
     updateTotal();
     const imgSection = document.getElementById("bill-image-section");
     if (imgSection) imgSection.classList.add("hidden");
@@ -405,23 +466,21 @@ function printCurrentBill() {
 function printSavedBill(id) {
     const b = bills().find(x => x.id === id); if (!b) return;
     const old = {};
-    fieldIds.forEach(k => { old[k] = $(k)?.value || ""; $(k).value = b[k] || ""; });
-    moneyIds.forEach(k => $(k).value = b[k] || 0);
-    if ($("origin")) $("origin").value = b.origin || "";
-    if ($("destination")) $("destination").value = b.destination || "";
+    fieldIds.forEach(k => { old[k] = $(k)?.value || ""; if ($(k)) $(k).value = b[k] || ""; });
+    moneyIds.forEach(k => { if ($(k)) $(k).value = b[k] || 0; });
     updateTotal();
     setTimeout(() => {
         window.print();
         setTimeout(() => {
-            fieldIds.forEach(k => $(k).value = old[k]);
-            moneyIds.forEach(k => $(k).value = old[k]);
+            fieldIds.forEach(k => { if ($(k)) $(k).value = old[k]; });
+            moneyIds.forEach(k => { if ($(k)) $(k).value = old[k]; });
             updateTotal();
         }, 800);
     }, 100);
 }
 
 /* =========================
-   ساخت تصویر بارنامه A5
+   ساخت تصویر بارنامه
 ========================= */
 async function makeBillImage() {
     const status = $("bill-image-status"); const section = $("bill-image-section"); const preview = $("bill-image-preview");
@@ -431,10 +490,7 @@ async function makeBillImage() {
         updateTotal(); section.classList.remove("hidden");
         status.textContent = "در حال ساخت تصویر کامل بارنامه..."; status.className = "message";
         await document.fonts.ready;
-        const canvas = await html2canvas(source, {
-            scale: 3, backgroundColor: "#ffffff", useCORS: true, allowTaint: false, logging: false,
-            windowWidth: 1400, scrollX: 0, scrollY: 0
-        });
+        const canvas = await html2canvas(source, { scale: 3, backgroundColor: "#ffffff", useCORS: true, allowTaint: false, logging: false, windowWidth: 1400, scrollX: 0, scrollY: 0 });
         const image = canvas.toDataURL("image/jpeg", 0.98);
         preview.src = image; preview.alt = "بارنامه کامل A5";
         preview.style.width = "100%"; preview.style.maxWidth = "800px"; preview.style.height = "auto"; preview.style.display = "block";
@@ -456,6 +512,7 @@ function hideBillImage() { $("bill-image-section").classList.add("hidden"); }
 ========================= */
 moneyIds.forEach(id => { if ($(id)) $(id).value = "0"; });
 $("billNumber").value = makeBillNumber(); setIssueDateTime(); updateTotal();
+setPrintEnabled(false);
 if (currentUser()) showDashboard(); else showAuth();
 
 /* =========================

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حمل و نقل برتر | سامانه مدیریت بارنامه</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="#" class="logo">
+        <img src="1000017706.jpg" alt="لوگوی حمل و نقل برتر">
+        <span>حمل و نقل برتر</span>
+    </a>
+    <nav class="top-nav">
+        <a href="#" onclick="showDashboard();return false;">صفحه اصلی</a>
+        <a href="#" onclick="openInfo('about');return false;">درباره ما</a>
+        <a href="#" onclick="openInfo('contact');return false;">تماس با ما</a>
+    </nav>
+</header>
+
+<main class="container">
+
+<section id="auth-section">
+    <div class="auth-card">
+        <div class="brand-icon">
+            <img src="1000017706.jpg" alt="لوگوی حمل و نقل برتر">
+        </div>
+        <h1 id="form-title">خوش آمدید!</h1>
+        <p id="form-description">برای ادامه وارد حساب خود شوید.</p>
+        <div class="tabs">
+            <button id="login-tab" class="tab active" type="button">ورود</button>
+            <button id="register-tab" class="tab" type="button">ثبت‌نام</button>
+        </div>
+        <form id="auth-form">
+            <div id="name-fields" class="hidden">
+                <label>نام <input type="text" id="firstName"></label>
+                <label>نام خانوادگی <input type="text" id="lastName"></label>
+            </div>
+            <label>ایمیل <input type="email" id="email" required></label>
+            <label>رمز عبور <input type="password" id="password" required></label>
+            <label id="confirm-field" class="hidden">تکرار رمز عبور <input type="password" id="confirmPassword"></label>
+            <button type="submit" id="submit-btn" class="primary-btn wide">ورود به حساب</button>
+            <p id="auth-message" class="message"></p>
+        </form>
+        <p class="switch-text">
+            <span id="switch-question">حساب کاربری ندارید؟</span>
+            <button id="switch-button" type="button">ثبت‌نام کنید</button>
+        </p>
+    </div>
+</section>
+
+<section id="dashboard" class="hidden">
+    <div class="welcome">
+        <div>
+            <small>سامانه مدیریت حمل و نقل</small>
+            <h1>سلام <span id="user-name">کاربر</span> عزیز!</h1>
+            <p>به پنل مدیریت حمل و نقل برتر خوش آمدید.</p>
+        </div>
+        <button class="outline-btn" onclick="logout()">خروج از حساب</button>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <span>📄</span>
+            <h3>مدیریت بارنامه‌ها</h3>
+            <p>ثبت، مشاهده، چاپ و مدیریت بارنامه‌های حمل کالا.</p>
+            <button class="primary-btn wide" onclick="openWaybills()">ورود به بارنامه‌ها</button>
+            <small id="waybill-count">۰ بارنامه ثبت شده</small>
+        </div>
+        <div class="card">
+            <span>🏢</span>
+            <h3>مدیریت شرکت‌ها</h3>
+            <p>ثبت و نگهداری اطلاعات شرکت‌ها و مشتریان.</p>
+            <button class="primary-btn wide" onclick="manageDirectory('companies')">مدیریت شرکت‌ها</button>
+            <small id="company-count">۰ شرکت ذخیره شده</small>
+        </div>
+        <div class="card">
+            <span>🚛</span>
+            <h3>مدیریت رانندگان</h3>
+            <p>ثبت اطلاعات رانندگان، خودروها و شماره پلاک.</p>
+            <button class="primary-btn wide" onclick="manageDirectory('drivers')">مدیریت رانندگان</button>
+        </div>
+        <div class="card">
+            <span>👨‍💼</span>
+            <h3>مدیریت کارمندان</h3>
+            <p>ثبت و مدیریت اطلاعات کارمندان مجموعه.</p>
+            <button class="primary-btn wide" onclick="manageDirectory('employees')">مدیریت کارمندان</button>
+        </div>
+        <div class="card">
+            <span>🖼️</span>
+            <h3>تصاویر بارنامه‌ها</h3>
+            <p>مشاهده تصاویر ذخیره‌شده بارنامه‌ها.</p>
+            <button class="primary-btn wide" onclick="showSavedImages()">مشاهده تصاویر</button>
+        </div>
+    </div>
+</section>
+
+<section id="waybill-section" class="hidden">
+    <div class="section-title no-print">
+        <div>
+            <small>سامانه مدیریت بارنامه</small>
+            <h1>ثبت بارنامه جدید</h1>
+            <p>اطلاعات مربوط به شرکت، راننده و محموله را وارد کنید.</p>
+        </div>
+        <button class="outline-dark-btn" onclick="backToDashboard()">بازگشت به داشبورد</button>
+    </div>
+
+    <form id="waybill-form" class="bill-sheet">
+
+        <!-- سربرگ دقیقاً مثل عکس دوم -->
+        <div class="print-header">
+            <div class="print-logo">
+                <img src="1000017706.jpg" alt="لوگوی حمل و نقل برتر">
+            </div>
+            <div class="print-title">
+                <h1>بارنامه حمل کالا</h1>
+                <h2>حمل و نقل برتر</h2>
+            </div>
+            <div class="print-date">
+                <div>تاریخ صدور: <span id="issueDateHeader"></span></div>
+                <div>ساعت صدور: <span id="headerIssueTime">--:--</span></div>
+                <div>تهران، شریف‌آباد</div>
+            </div>
+        </div>
+
+        <!-- ردیف شماره/تاریخ/ساعت -->
+        <table class="print-table meta-table">
+            <tr>
+                <td><strong>شماره بارنامه:</strong><br><input type="text" id="billNumber" readonly></td>
+                <td><strong>تاریخ صدور:</strong><br><input type="text" id="issueDate" readonly></td>
+                <td><strong>ساعت صدور:</strong><br><input type="text" id="issueTime" readonly></td>
+            </tr>
+        </table>
+
+        <!-- اطلاعات شرکت -->
+        <div class="print-section-title">اطلاعات شرکت فرستنده</div>
+        <datalist id="saved-companies"></datalist>
+        <table class="print-table">
+            <tr>
+                <td><label>نام شرکت</label><input type="text" id="companyName" list="saved-companies" required></td>
+                <td><label>تلفن شرکت</label><input type="tel" id="companyPhone"></td>
+                <td><label>نشانی شرکت</label><input type="text" id="companyAddress"></td>
+                <td><label>شناسه ملی / کد اقتصادی</label><input type="text" id="companyNationalId"></td>
+                <td><label>کد پستی</label><input type="text" id="companyPostalCode"></td>
+            </tr>
+        </table>
+
+        <!-- اطلاعات گیرنده -->
+        <div class="print-section-title">اطلاعات گیرنده کالا</div>
+        <table class="print-table">
+            <tr>
+                <td><label>نام گیرنده</label><input type="text" id="receiverName" required></td>
+                <td><label>تلفن گیرنده</label><input type="tel" id="receiverPhone"></td>
+                <td><label>نشانی گیرنده</label><input type="text" id="receiverAddress"></td>
+                <td><label>کد ملی / شناسه ملی</label><input type="text" id="receiverNationalId"></td>
+                <td><label>کد پستی</label><input type="text" id="receiverPostalCode"></td>
+            </tr>
+        </table>
+
+        <!-- اطلاعات راننده -->
+        <div class="print-section-title">اطلاعات راننده و وسیله نقلیه</div>
+        <datalist id="saved-drivers"></datalist>
+        <table class="print-table">
+            <tr>
+                <td><label>نام راننده</label><input type="text" id="driverName" list="saved-drivers" required></td>
+                <td><label>کد ملی</label><input type="text" id="driverNationalId" maxlength="10" required></td>
+                <td><label>تلفن همراه</label><input type="tel" id="driverPhone" required></td>
+                <td><label>شماره حساب / شبا</label><input type="text" id="driverAccount"></td>
+                <td><label>نوع خودرو</label>
+                    <select id="vehicleType" required>
+                        <option value="">انتخاب کنید</option>
+                        <option>سواری</option><option>وانت</option><option>نیسان</option>
+                        <option>خاور</option><option>کامیون تک</option><option>کامیون جفت</option>
+                        <option>تریلی</option><option>سایر</option>
+                    </select>
+                </td>
+                <td><label>پلاک خودرو</label>
+                    <div class="iran-plate compact">
+                        <div class="plate-country"><span class="plate-flag">🇮🇷</span><small>I.R.<br>IRAN</small></div>
+                        <div class="plate-main">
+                            <input id="platePart1" maxlength="2" placeholder="۱۲" required>
+                            <input id="plateLetter" maxlength="1" placeholder="ب" required>
+                            <input id="platePart2" maxlength="3" placeholder="۳۴۵" required>
+                        </div>
+                        <div class="plate-iran"><strong>ایران</strong><input id="plateIranCode" maxlength="2" placeholder="۶۷" required></div>
+                    </div>
+                    <input type="hidden" id="plateNumber">
+                </td>
+            </tr>
+        </table>
+
+        <!-- اطلاعات محموله -->
+        <div class="print-section-title">اطلاعات محموله و مسیر حمل</div>
+        <table class="print-table">
+            <tr>
+                <td><label>مبدأ بارگیری</label><input type="text" id="origin"></td>
+                <td><label>مقصد تخلیه</label><input type="text" id="destination"></td>
+                <td><label>تعداد کالا</label><input type="number" id="cargoQuantity"></td>
+                <td><label>وزن کالا (کیلوگرم)</label><input type="number" id="cargoWeight"></td>
+                <td><label>ارزش محموله (تومان)</label><input type="number" id="cargoValue"></td>
+            </tr>
+            <tr>
+                <td colspan="3"><label>شرح کالا</label><input type="text" id="cargoDescription" required></td>
+                <td colspan="2"><label>توضیحات</label><input type="text" id="notes"></td>
+            </tr>
+        </table>
+
+        <!-- هزینه‌ها -->
+        <div class="print-section-title">هزینه‌های حمل و نقل</div>
+        <table class="print-table charges-table">
+            <tr>
+                <td><label>کرایه حمل</label><input type="number" id="freightCost" min="0" value="0"></td>
+                <td><label>بیمه (غیرفعال)</label><input type="number" id="insuranceCost" min="0" value="0" disabled></td>
+                <td><label>انبارداری</label><input type="number" id="storageCost" min="0" value="0"></td>
+                <td><label>ترافیک</label><input type="number" id="trafficCost" min="0" value="0"></td>
+                <td><label>توقف</label><input type="number" id="waitingCost" min="0" value="0"></td>
+                <td><label>سایر</label><input type="number" id="otherCost" min="0" value="0"></td>
+            </tr>
+        </table>
+
+        <!-- ردیف مبلغ نهایی -->
+        <div class="print-total-row">
+            <div class="print-total-box">
+                <span>مبلغ نهایی قابل پرداخت:</span>
+                <strong id="totalAmount">۰ تومان</strong>
+            </div>
+            <div class="print-words-box">
+                <span>به حروف:</span>
+                <small id="totalWords">صفر تومان</small>
+            </div>
+        </div>
+
+        <!-- مهر و امضا -->
+        <div class="print-footer">
+            <div class="print-notes">
+                <strong>توضیحات و شرایط</strong>
+                <p>مسئولیت صحت اطلاعات ثبت‌شده بر عهده ثبت‌کننده بارنامه است. حفظ سلامت محموله و هماهنگی در حمل کالا مورد توجه قرار می‌گیرد.</p>
+            </div>
+            <div class="print-stamp">
+                <strong>مهر شرکت</strong>
+                <div class="company-stamp">مهر و امضای حمل و نقل برتر</div>
+            </div>
+            <div class="print-signature">
+                <strong>امضای راننده</strong>
+            </div>
+        </div>
+
+        <!-- فیلد مخفی برای سازگاری با script -->
+        <input type="hidden" id="insuranceEnabled" value="false">
+        <input type="hidden" id="returnCost" value="0">
+
+        <!-- دکمه‌ها -->
+        <div class="form-actions no-print">
+            <button type="submit" class="primary-btn">ثبت و ذخیره بارنامه</button>
+            <button type="button" class="soft-btn" onclick="printCurrentBill()">چاپ بارنامه</button>
+            <button type="button" class="soft-btn" onclick="makeBillImage()">ساخت تصویر بارنامه</button>
+            <button type="button" class="outline-dark-btn" onclick="resetWaybillForm()">پاک کردن فرم</button>
+        </div>
+
+        <p id="waybill-message" class="message no-print"></p>
+    </form>
+
+    <section id="bill-image-section" class="bill-image-section hidden">
+        <div class="records-head">
+            <div>
+                <h2>تصویر بارنامه</h2>
+                <p id="bill-image-status" class="message"></p>
+            </div>
+            <button class="outline-dark-btn" onclick="hideBillImage()">بستن</button>
+        </div>
+        <div class="bill-image-frame">
+            <img id="bill-image-preview" alt="تصویر بارنامه">
+        </div>
+    </section>
+
+    <section class="records no-print">
+        <div class="records-head">
+            <div>
+                <h2>بارنامه‌های ثبت‌شده</h2>
+                <p>فهرست بارنامه‌های ذخیره‌شده شما</p>
+            </div>
+            <input type="search" id="waybill-search" placeholder="جستجوی شماره یا نام شرکت...">
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>شماره</th><th>شرکت</th><th>گیرنده</th>
+                        <th>مبدأ</th><th>مقصد</th><th>مبلغ</th><th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody id="waybill-table-body"></tbody>
+            </table>
+        </div>
+    </section>
+</section>
+
+</main>
+
+<div id="directory-modal" class="directory-modal hidden">
+    <div class="directory-panel">
+        <div class="directory-head">
+            <h2 id="directory-title">مدیریت اطلاعات</h2>
+            <button class="outline-dark-btn" onclick="closeDirectory()">✕</button>
+        </div>
+        <div id="directory-list" class="directory-list"></div>
+        <form id="directory-form" class="directory-form hidden"></form>
+    </div>
+</div>
+
+<div id="info-modal" class="directory-modal hidden">
+    <div class="directory-panel">
+        <div class="directory-head">
+            <h2 id="info-title"></h2>
+            <button class="outline-dark-btn" onclick="closeInfo()">✕</button>
+        </div>
+        <div id="info-content"></div>
+    </div>
+</div>
+
+<footer class="no-print">
+    <p>© تمامی حقوق برای حمل و نقل برتر محفوظ است.</p>
+    <p>طراحی و توسعه سامانه مدیریت بارنامه</p>
+</footer>
+
+<script src="script.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+}
+</script>
+</body>
+</html>
